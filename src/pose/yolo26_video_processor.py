@@ -49,7 +49,7 @@ def get_data(show=False, user_video=None):
             user_overlay.release()
             feature_coords = np.zeros((frame_count, 62))  # 50 features
 
-        connections = [
+        connections = (
             # Face
             (0, 1), (0, 2), (1, 3), (2, 4),
             # Shoulders and Arms
@@ -62,7 +62,7 @@ def get_data(show=False, user_video=None):
             # Legs
             (11, 13), (13, 15),  # Left Leg (Hip-Knee-Ankle)
             (12, 14), (14, 16)  # Right Leg (Hip-Knee-Ankle)
-        ]
+        )
 
         data = np.zeros((frame_count, 62))  # 46 features
 
@@ -178,21 +178,18 @@ def get_data(show=False, user_video=None):
             right_torso = float(np.linalg.norm(current_pose[R_SHOULDER_KP] - current_pose[R_HIP_KP]))
             left_torso = float(np.linalg.norm(current_pose[L_SHOULDER_KP] - current_pose[L_HIP_KP]))
             torso_length = (right_torso + left_torso) / 2
-            count = 0
 
-            for i, lm in enumerate(current_pose):
-                if i in valid_landmarks:
-                    x = lm[0] - center_x
-                    y = lm[1] - center_y
+            for i, lm in enumerate(current_pose[valid_landmarks]):
+                x = lm[0] - center_x
+                y = lm[1] - center_y
 
-                    data[curr_frame, NOSE_X + count * 2] = x / torso_length
-                    data[curr_frame, NOSE_Y + count * 2] = y / torso_length
+                data[curr_frame, NOSE_X + i * 2] = x / torso_length
+                data[curr_frame, NOSE_Y + i * 2] = y / torso_length
 
-                    if user_video:
-                        feature_coords[curr_frame, NOSE_X + count * 2] = x + (width / 2)
-                        feature_coords[curr_frame, NOSE_Y + count * 2] = y + (height / 2)
+                if user_video:
+                    feature_coords[curr_frame, NOSE_X + i * 2] = x + (width / 2)
+                    feature_coords[curr_frame, NOSE_Y + i * 2] = y + (height / 2)
 
-                    count += 1
 
 
             if user_video:
