@@ -4,6 +4,7 @@ import numpy as np
 import src.pose.Engine as Engine
 from src.pose.features import *
 import os
+from pathlib import Path
 
 def get_data(show=False, user_video=None):
     yolo = YOLO("assets/yolo26_models/yolo26x-pose.pt")
@@ -65,11 +66,13 @@ def get_data(show=False, user_video=None):
 
         data = np.zeros((frame_count, 62))  # 46 features
 
+        output_path = str(Path("outputs/videos").resolve())
+
         results = yolo.track(
             source=filtered_path,
             persist=True,
             save=True if user_video else False,
-            project="/Users/danielslater/Documents/human-motion-analysis/outputs/videos",
+            project=output_path,
             name="overlays",
             exist_ok=True,
             show=show,
