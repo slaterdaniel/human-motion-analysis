@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import time
 from src.pose import Engine
 from src.main import frame_queue, video_metadata
+from src.pose.features import *
 
 def get_data(show=False, user_video=None):
     mock_ext = MagicMock()
@@ -22,6 +23,25 @@ def get_data(show=False, user_video=None):
     model = init_model(config_file, checkpoint_file, device='cpu')
     connections = model.dataset_meta['skeleton_links'][:25]
     connection_colors = model.dataset_meta['skeleton_link_colors'][:25]
+    valid_landmarks = [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 21]
+
+    # TODO: Add more than just one foot keypoint (include heel and both toes)
+
+    NOSE_KP       = 0
+    L_SHOULDER_KP = 5
+    R_SHOULDER_KP = 6
+    L_ELBOW_KP    = 7
+    R_ELBOW_KP    = 8
+    L_WRIST_KP    = 9
+    R_WRIST_KP    = 10
+    L_HIP_KP      = 11
+    R_HIP_KP      = 12
+    L_KNEE_KP     = 13
+    R_KNEE_KP     = 14
+    L_ANKLE_KP    = 15
+    R_ANKLE_KP    = 16
+    L_FOOT_KP     = 18
+    R_FOOT_KP     = 21
 
     all_data = []
     all_raw_data = []
@@ -39,9 +59,9 @@ def get_data(show=False, user_video=None):
 
         if user_video:
             user_skeleton, user_overlay = Engine.init_user_videos(width, height, fps)
-            feature_coords = np.zeros((frame_count, 50))  # 50 features
+            feature_coords = np.zeros((frame_count, 62))  # 62 features
 
-        data = np.zeros((frame_count, 50))  # 50 features
+        data = np.zeros((frame_count, 62))  # 62 features
         start = time.time()
 
         video_metadata['frame_count'] = frame_count
@@ -58,95 +78,120 @@ def get_data(show=False, user_video=None):
             keypoints = results[0].pred_instances.keypoints[0].astype(np.float64)  # Array of [x, y]
 
             # right shoulder angle
-            a = keypoints[8]
-            b = keypoints[6]
-            c = keypoints[12]
-            data[curr_frame, 0] = Engine.find_angle(a, b, c)
+            a = keypoints[R_ELBOW_KP]
+            b = keypoints[R_SHOULDER_KP]
+            c = keypoints[R_HIP_KP]
+            data[curr_frame, R_SHOULDER_ANGLE] = Engine.find_angle(a, b, c)
 
             # left shoulder angle
-            a = keypoints[7]
-            b = keypoints[5]
-            c = keypoints[11]
-            data[curr_frame, 1] = Engine.find_angle(a, b, c)
+            a = keypoints[L_ELBOW_KP]
+            b = keypoints[L_SHOULDER_KP]
+            c = keypoints[L_HIP_KP]
+            data[curr_frame, L_SHOULDER_ANGLE] = Engine.find_angle(a, b, c)
 
             # right elbow angle
-            a = keypoints[6]
-            b = keypoints[8]
-            c = keypoints[10]
-            data[curr_frame, 2] = Engine.find_angle(a, b, c)
+            a = keypoints[R_SHOULDER_KP]
+            b = keypoints[R_ELBOW_KP]
+            c = keypoints[R_WRIST_KP]
+            data[curr_frame, R_ELBOW_ANGLE] = Engine.find_angle(a, b, c)
 
             # left elbow angle
-            a = keypoints[5]
-            b = keypoints[7]
-            c = keypoints[9]
-            data[curr_frame, 3] = Engine.find_angle(a, b, c)
+            a = keypoints[L_SHOULDER_KP]
+            b = keypoints[L_ELBOW_KP]
+            c = keypoints[L_WRIST_KP]
+            data[curr_frame, L_ELBOW_ANGLE] = Engine.find_angle(a, b, c)
 
             # right hip angle
-            a = keypoints[6]
-            b = keypoints[12]
-            c = keypoints[14]
-            data[curr_frame, 4] = Engine.find_angle(a, b, c)
+            a = keypoints[R_SHOULDER_KP]
+            b = keypoints[R_HIP_KP]
+            c = keypoints[R_KNEE_KP]
+            data[curr_frame, R_HIP_ANGLE] = Engine.find_angle(a, b, c)
 
             # left hip angle
-            a = keypoints[5]
-            b = keypoints[11]
-            c = keypoints[13]
-            data[curr_frame, 5] = Engine.find_angle(a, b, c)
+            a = keypoints[L_SHOULDER_KP]
+            b = keypoints[L_HIP_KP]
+            c = keypoints[L_KNEE_KP]
+            data[curr_frame, L_HIP_ANGLE] = Engine.find_angle(a, b, c)
 
             # right knee angle
-            a = keypoints[12]
-            b = keypoints[14]
-            c = keypoints[16]
-            data[curr_frame, 6] = Engine.find_angle(a, b, c)
+            a = keypoints[R_HIP_KP]
+            b = keypoints[R_KNEE_KP]
+            c = keypoints[R_ANKLE_KP]
+            data[curr_frame, R_KNEE_ANGLE] = Engine.find_angle(a, b, c)
 
             # left knee angle
-            a = keypoints[11]
-            b = keypoints[13]
-            c = keypoints[15]
-            data[curr_frame, 7] = Engine.find_angle(a, b, c)
+            a = keypoints[L_HIP_KP]
+            b = keypoints[L_KNEE_KP]
+            c = keypoints[L_ANKLE_KP]
+            data[curr_frame, L_KNEE_ANGLE] = Engine.find_angle(a, b, c)
 
-            # right ankle angle
-            a = keypoints[14]
-            b = keypoints[16]
-            c = keypoints[21]
-            data[curr_frame, 8] = Engine.find_angle(a, b, c)
+            # right tibial angle
+            a = keypoints[R_KNEE_KP]
+            b = keypoints[R_ANKLE_KP]
+            c = (keypoints[R_ANKLE_KP, 0], keypoints[R_ANKLE_KP, 1] - 100)
+            data[curr_frame, R_TIBIAL_ANGLE] = Engine.find_angle(a, b, c)
 
-            # left ankle angle
-            a = keypoints[13]
-            b = keypoints[15]
-            c = keypoints[18]
-            data[curr_frame, 9] = Engine.find_angle(a, b, c)
+            # left tibial angle
+            a = keypoints[L_KNEE_KP]
+            b = keypoints[L_ANKLE_KP]
+            c = (keypoints[L_ANKLE_KP, 0], keypoints[L_ANKLE_KP, 1] - 100)
+            data[curr_frame, L_TIBIAL_ANGLE] = Engine.find_angle(a, b, c)
+
+            if R_FOOT_KP:
+                # right foot inclination angle
+                a = (keypoints[R_ANKLE_KP, 0] - 100, keypoints[R_ANKLE_KP, 1])
+                b = keypoints[R_ANKLE_KP]
+                c = keypoints[R_FOOT_KP]
+                data[curr_frame, R_FOOT_INCLINATION_ANGLE] = Engine.find_angle(a, b, c)
+
+                # left foot inclination angle
+                a = (keypoints[L_ANKLE_KP, 0] - 100, keypoints[L_ANKLE_KP, 1])
+                b = keypoints[L_ANKLE_KP]
+                c = keypoints[L_FOOT_KP]
+                data[curr_frame, L_FOOT_INCLINATION_ANGLE] = Engine.find_angle(a, b, c)
+
+            # right forward lean angle
+            a = (keypoints[R_HIP_KP, 0], keypoints[R_HIP_KP, 1] - 100)
+            b = keypoints[R_HIP_KP]
+            c = keypoints[R_SHOULDER_KP]
+            data[curr_frame, R_FORWARD_LEAN] = Engine.find_angle(a, b, c)
+
+            # left forward lean angle
+            a = (keypoints[L_HIP_KP, 0], keypoints[L_HIP_KP, 1] - 100)
+            b = keypoints[L_HIP_KP]
+            c = keypoints[L_SHOULDER_KP]
+            data[curr_frame, L_FORWARD_LEAN] = Engine.find_angle(a, b, c)
 
             # center coordinates around waist to normalize data across user_input
-            center_x = (keypoints[11, 0] + keypoints[12, 0]) / 2
-            center_y = (keypoints[11, 1] + keypoints[12, 1]) / 2
+            center_x = (keypoints[L_HIP_KP, 0] + keypoints[R_HIP_KP, 0]) / 2
+            center_y = (keypoints[L_HIP_KP, 1] + keypoints[R_HIP_KP, 1]) / 2
 
             # scale by torso length so different size people can be compared
-            right_torso = np.linalg.norm(keypoints[6] - keypoints[12])
-            left_torso = np.linalg.norm(keypoints[5] - keypoints[11])
+            right_torso = float(np.linalg.norm(keypoints[R_SHOULDER_KP] - keypoints[R_HIP_KP]))
+            left_torso = float(np.linalg.norm(keypoints[L_SHOULDER_KP] - keypoints[L_HIP_KP]))
 
             torso_length = (right_torso + left_torso) / 2
-            for i, lm in enumerate(np.vstack((keypoints[0], keypoints[5:17], keypoints[18], keypoints[21]))):
+            for i, lm in enumerate(keypoints[valid_landmarks]):
                 x = lm[0] - center_x
                 y = lm[1] - center_y
 
-                data[curr_frame, 20 + i * 2] = x / torso_length
-                data[curr_frame, 21 + i * 2] = y / torso_length
+                data[curr_frame, NOSE_X + i * 2] = x / torso_length
+                data[curr_frame, NOSE_Y + i * 2] = y / torso_length
 
                 if user_video:
-                    feature_coords[curr_frame, 20 + i * 2] = x + (width / 2)
-                    feature_coords[curr_frame, 21 + i * 2] = y + (height / 2)
+                    feature_coords[curr_frame, NOSE_X + i * 2] = x + (width / 2)
+                    feature_coords[curr_frame, NOSE_Y + i * 2] = y + (height / 2)
 
-            cv2.circle(frame, keypoints[9].astype(int), 5, tuple(map(int, connection_colors[10])), -1)
-            cv2.circle(frame, keypoints[10].astype(int), 5, tuple(map(int, connection_colors[11])), -1)
+            cv2.circle(frame, keypoints[L_WRIST_KP].astype(int), 5, tuple(map(int, connection_colors[R_WRIST_KP])), -1)
+            cv2.circle(frame, keypoints[R_WRIST_KP].astype(int), 5, tuple(map(int, connection_colors[L_HIP_KP])), -1)
 
             if user_video:
                 # Initialize blank canvas
                 canvas = np.zeros((height, width, 3), dtype=np.uint8)
 
                 # Draw circles for hands
-                rhand = int(keypoints[9, 0] - center_x + (width / 2)), int(keypoints[9, 1] - center_y + (height / 2))
-                lhand = int(keypoints[10, 0] - center_x + (width / 2)), int(keypoints[10, 1] - center_y + (height / 2))
+                rhand = int(keypoints[R_WRIST_KP, 0] - center_x + (width / 2)), int(keypoints[R_WRIST_KP, 1] - center_y + (height / 2))
+                lhand = int(keypoints[L_WRIST_KP, 0] - center_x + (width / 2)), int(keypoints[L_WRIST_KP, 1] - center_y + (height / 2))
                 cv2.circle(canvas, rhand, 5, (255, 255, 255), -1)
                 cv2.circle(canvas, lhand, 5, (255, 255, 255), -1)
 
@@ -199,21 +244,20 @@ def get_data(show=False, user_video=None):
             user_overlay.release()
 
         # smooth angle data to reduce noise
-        smooth_window = 3
-        half_window = smooth_window // 2
-        for i in range(half_window, len(data) - half_window):
-            data[i, :10] = np.mean(data[i - half_window:i + half_window + 1, :10], axis=0)
+        # smooth_window = 3
+        # half_window = smooth_window // 2
+        # for i in range(half_window, len(data) - half_window):
+        #     data[i, :R_SHOULDER_ANGLE_VEL] = np.mean(data[i - half_window:i + half_window + 1, :R_SHOULDER_ANGLE_VEL], axis=0)
 
         # find angular velocities from smoothed angles
         for i in range(1, len(data)):
-            data[i, 10:20] = data[i, :10] - data[i - 1, :10]
+            data[i, R_SHOULDER_ANGLE_VEL:NOSE_X] = data[i, :R_SHOULDER_ANGLE_VEL] - data[i - 1, :R_SHOULDER_ANGLE_VEL]
 
         window_size, border, step = Engine.get_formatting()
-
         all_raw_data.append(data[border: -border - 1])
 
         if user_video:
-            feature_coords[:, :20] = data[:, :20]
+            feature_coords[:, :NOSE_X] = data[:, :NOSE_X]
 
         inputs = []
         for i in range(0, len(data) - window_size, step):
