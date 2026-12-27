@@ -1,3 +1,5 @@
+from tabnanny import verbose
+
 import cv2
 import numpy as np
 import os
@@ -7,6 +9,7 @@ import time
 from src.pose import Engine
 from src.main import frame_queue, video_metadata
 from src.pose.features import *
+from ultralytics import YOLO
 
 def get_data(show=False, user_video=None):
     mock_ext = MagicMock()
@@ -20,9 +23,14 @@ def get_data(show=False, user_video=None):
     config_file = "mmpose/configs/wholebody_2d_keypoint/rtmpose/cocktail14/rtmw-l_8xb320-270e_cocktail14-384x288.py"
     checkpoint_file = "https://download.openmmlab.com/mmpose/v1/projects/rtmw/rtmw-dw-x-l_simcc-cocktail14_270e-384x288-20231122.pth"
 
-    model = init_model(config_file, checkpoint_file, device='mps')
-    connections = model.dataset_meta['skeleton_links'][:25]
-    connection_colors = model.dataset_meta['skeleton_link_colors'][:25]
+    # Use YOLO26 model for bounding boxes
+    bbox_model = YOLO("assets/yolo26_models/yolo26x-pose.pt")
+    bbox_model.fuse()
+
+    # MMPose COCO Wholebody model for pose estimation
+    pose_model = init_model(config_file, checkpoint_file, device='mps')
+    connections = pose_model.dataset_meta['skeleton_links'][:25]
+    connection_colors = pose_model.dataset_meta['skeleton_link_colors'][:25]
     valid_landmarks = [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 21]
 
     # TODO: Add more than just one foot keypoint (include heel and both toes)
@@ -71,8 +79,15 @@ def get_data(show=False, user_video=None):
             if not ret:
                 break
 
-            # frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            results = inference_topdown(model, frame)  # Run the model
+            bbox_result = bbox_model.predict(frame, verbose=False)
+            if not len(bbox_result[0].keypoints.xy):
+                print(f"Frame: {curr_frame + 1}/{frame_count} Saved - No Person Detected")
+                continue
+
+            bbox_data = bbox_result[0].boxes.xyxy.cpu().numpy()
+            results = inference_topdown(
+                model=pose_model, img=frame,
+                bboxes=bbox_data, bbox_format='xyxy')  # Run the pose estimation model
 
             # Extract data
             keypoints = results[0].pred_instances.keypoints[0].astype(np.float64)  # Array of [x, y]
