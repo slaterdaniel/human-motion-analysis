@@ -46,7 +46,7 @@ def get_data(show=False, user_video=None):
     all_data = []
     all_raw_data = []
 
-    videos = Engine.find_videos(user_video)
+    videos = Engine.find_videos(angle='side', user_video=user_video)
 
     for video in videos:
         Engine.apply_filters(video)
