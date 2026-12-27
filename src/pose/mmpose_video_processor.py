@@ -20,7 +20,7 @@ def get_data(show=False, user_video=None):
     config_file = "mmpose/configs/wholebody_2d_keypoint/rtmpose/cocktail14/rtmw-l_8xb320-270e_cocktail14-384x288.py"
     checkpoint_file = "https://download.openmmlab.com/mmpose/v1/projects/rtmw/rtmw-dw-x-l_simcc-cocktail14_270e-384x288-20231122.pth"
 
-    model = init_model(config_file, checkpoint_file, device='cpu')
+    model = init_model(config_file, checkpoint_file, device='mps')
     connections = model.dataset_meta['skeleton_links'][:25]
     connection_colors = model.dataset_meta['skeleton_link_colors'][:25]
     valid_landmarks = [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 21]
