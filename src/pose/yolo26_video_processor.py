@@ -29,7 +29,7 @@ def get_data(show=False, user_video=None):
     all_data = []
     all_raw_data = []
 
-    videos = Engine.find_videos(user_video)
+    videos = Engine.find_videos(angle='side', user_video=user_video)
 
     for video in videos:
         Engine.apply_filters(video)
@@ -228,6 +228,8 @@ def get_data(show=False, user_video=None):
         # find angular velocities from smoothed angles
         for i in range(1, len(data)):
             data[i, R_SHOULDER_ANGLE_VEL:NOSE_X] = data[i, :R_SHOULDER_ANGLE_VEL] - data[i - 1, :R_SHOULDER_ANGLE_VEL]
+
+        # data = np.concatenate((data, np.diff(data)), axis=1)
 
         window_size, border, step = Engine.get_formatting()
         all_raw_data.append(data[border: -border - 1])
