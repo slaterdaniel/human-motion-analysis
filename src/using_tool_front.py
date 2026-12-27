@@ -226,8 +226,8 @@ def analyze(user_video, engine, show):
         phase_classifier = 'assets/phase_classifier_models/yolo26_phase_classifier.keras'
 
     elif engine == 'yolo26_front':
-        from src.pose import yolo26_video_processor as video_processor
-        phase_classifier = 'assets/phase_classifier_models/mmpose_front_angle_phase_classifier.keras'
+        from src.pose import yolo26_video_processor_front_angle as video_processor
+        phase_classifier = 'assets/phase_classifier_models/yolo26_front_phase_classifier.keras'
 
     elif engine == 'mmpose':
         from src.pose import mmpose_video_processor as video_processor
@@ -526,13 +526,20 @@ def analyze(user_video, engine, show):
     # ---------------------------------------------------------
     # Mid-stances
 
-    r_foot_supination = np.mean(raw_data[R_SUPINATION_ANGLE, right_midstances])
-    l_foot_supination = np.mean(raw_data[L_SUPINATION_ANGLE, left_midstances])
+    r_hip_adduction = np.mean(raw_data[R_HIP_ADDUCTION_ANGLE, right_midstances])
+    l_hip_adduction = np.mean(raw_data[L_HIP_ADDUCTION_ANGLE, left_midstances])
+
+    r_hip_internal_rot = np.mean(raw_data[R_INT_HIP_ROT_ANGLE, right_midstances])
+    l_hip_internal_rot = np.mean(raw_data[L_INT_HIP_ROT_ANGLE, left_midstances])
+
+    r_contralateral_pelvic_drop = np.mean(raw_data[R_CONTR_PELVIS_DROP_ANGLE, right_midstances])
+    l_contralateral_pelvic_drop = np.mean(raw_data[L_CONTR_PELVIS_DROP_ANGLE, left_midstances])
 
     # ---------------------------------------------------------
     # Terminal
 
-
+    r_foot_supination = np.mean(raw_data[R_SUPINATION_ANGLE, right_midstances])
+    l_foot_supination = np.mean(raw_data[L_SUPINATION_ANGLE, left_midstances])
 
     # ---------------------------------------------------------
     # Swing phase
@@ -610,6 +617,16 @@ Seconds: {left_contact_lengths / 30}
         [r_tibial_contact_angle, np.mean((r_tibial_contact_angle, l_tibial_contact_angle)), l_tibial_contact_angle, "<5"]
     new_summary_data['Distance Heelstrike to COM at IC'] = \
         [avr_right_contacts, np.mean((avr_right_contacts, avr_left_contacts)), avr_left_contacts, "<30cm"]
+
+    new_summary_data['Peak hip adduction angle'] = \
+        [r_hip_adduction, np.mean((r_hip_adduction, l_hip_adduction)), l_hip_adduction]
+    new_summary_data['Peak hip Internal rotation angle'] = \
+        [r_hip_internal_rot, np.mean((r_hip_internal_rot, l_hip_internal_rot)), l_hip_internal_rot]
+    new_summary_data['Contralateral Pelvic drop'] = \
+        [r_contralateral_pelvic_drop, np.mean((r_contralateral_pelvic_drop, l_contralateral_pelvic_drop)), l_contralateral_pelvic_drop]
+
+    new_summary_data["Ankle supination"] = \
+        [r_foot_supination, np.mean((r_foot_supination, l_foot_supination)), l_foot_supination]
 
     frame = pd.DataFrame(new_summary_data)
     frame = frame.T
@@ -716,12 +733,12 @@ Seconds: {left_contact_lengths / 30}
 
     print('Saving Dashboard Video:')
 
-    PHASE_STRINGS = ['Right Ground Contact',
+    PHASE_STRINGS = ('Right Ground Contact',
                      'Right Propulsion',
                      'Right Flight',
                      'Left Ground Contact',
                      'Left Propulsion',
-                     'Left Flight']
+                     'Left Flight')
 
     feature_colors = {
         'red': [(64, 64, 255), (96, 96, 255), (128, 128, 255), (160, 160, 255), (192, 192, 255)],

@@ -227,9 +227,17 @@ def analyze(user_video, engine, show):
         from src.pose import yolo26_video_processor as video_processor
         phase_classifier = 'assets/phase_classifier_models/yolo26_phase_classifier.keras'
 
+    elif engine == 'yolo26_front':
+        from src.pose import yolo26_video_processor_front_angle as video_processor
+        phase_classifier = 'assets/phase_classifier_models/yolo26_front_phase_classifier.keras'
+
     elif engine == 'mmpose':
         from src.pose import mmpose_video_processor as video_processor
         phase_classifier = 'assets/phase_classifier_models/mmpose_phase_classifier.keras'
+
+    else:
+        print(f"ENGINE {engine} NOT FOUND. ABORTING ANALYSIS.")
+        return {'results': 'no bueno'}
 
     np.set_printoptions(threshold=np.inf, suppress=True, precision=3, linewidth=95)
 
@@ -665,7 +673,7 @@ Seconds: {left_contact_lengths / 30}
 
             ema = [scored_data[i, 0]]
             for x in range(1, len(scored_data[i])):
-                ema.append(scored_data[i, x] * .05 + ema[-1] * .95 )
+                ema.append(scored_data[i, x] * .05 + ema[-1] * .95)
 
             plt.plot(ema, color='r', label="EMA Trend")
 
