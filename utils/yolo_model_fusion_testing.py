@@ -1,8 +1,22 @@
+from tensorflow.keras.models import load_model
 from ultralytics import YOLO
 from src.pose import Engine
 import cv2
 import numpy as np
 import time
+import matplotlib.pyplot as plt
+import os
+
+def save_video_data(vid):
+    from src.pose import yolo26_video_processor as video_processor
+    phase_data, raw_data, _ = video_processor.get_data(user_video=vid)
+    np.save(f'utils/{os.path.splitext(os.path.basename(vid))[0]}_phase_data_test_data.npy', phase_data)
+    np.save(f'utils/{os.path.splitext(os.path.basename(vid))[0]}_phase_raw_test_data.npy', raw_data)
+
+def open_video_data(vid):
+    return (np.load(f'utils/{os.path.splitext(os.path.basename(vid))[0]}_phase_data_test_data.npy'),
+            np.load(f'utils/{os.path.splitext(os.path.basename(vid))[0]}_phase_raw_test_data.npy'))
+
 
 def capture_pose(model: YOLO, frame: np.ndarray, yolo_landmarks):
    results = model.track(frame, persist=True, verbose=False, show=False, show_boxes=False, save=False)[0]
@@ -14,6 +28,71 @@ def capture_pose(model: YOLO, frame: np.ndarray, yolo_landmarks):
        return keypoints, confidences, speed
 
    return None
+
+def raw_test():
+    def process_video(phase_values, vid):
+        np.set_printoptions(threshold=np.inf, suppress=True, precision=3, linewidth=95)
+
+        phase_classifier = load_model('assets/phase_classifier_models/yolo26_phase_classifier.keras')
+        phase_data, raw_data = open_video_data(vid)
+        phase_predictions = np.argmax(phase_classifier.predict(phase_data), axis=1)  # predict the phases from users data
+        count = 0
+        print(raw_data[:, 52])
+        print()
+
+        for prev, curr, frame_data in zip(phase_predictions, phase_predictions[1:], raw_data):
+            if curr == prev:
+                phase_values[curr][-1].append(frame_data[52])
+            else:
+                phase_values[curr].append([frame_data[52]])
+                count += 1
+
+    phase_values = {
+        0: [[]],
+        1: [[]],
+        2: [[]],
+        3: [[]],
+        4: [[]],
+        5: [[]],
+    }
+
+    process_video(phase_values, "data/user_input/SHU-hsr-normal-6.6mph.mov")
+    process_video(phase_values, "data/user_input/boetest.mov")
+    process_video(phase_values, "data/user_input/short-boetest.mov")
+
+    fig, axs = plt.subplots(2, 3, figsize=(18, 5))
+
+    def plot_data(row, col, axs, name, i):
+        axs[row, col].set_title(name)
+        axs[row, col].axhline(0, color='black', linewidth=2)
+
+        for line in phase_values[i]:
+            axs[row, col].plot(range(len(line)), line)
+        return
+        dih = {}
+        for phase in phase_values[i]:
+            for frame in range(len(phase)):
+                if frame not in dih:
+                    dih[frame] = [phase[frame]]
+                else:
+                    dih[frame].append(phase[frame])
+
+        vals = [np.mean(x) for x in dih.values()]
+
+        axs[row, col].plot(range(len(vals)), vals)
+        axs[row, col].scatter(range(len(vals)), vals)
+
+    plot_data(0, 0, axs, 'RGC', 0)
+    plot_data(0, 1, axs, 'RP',  1)
+    plot_data(0, 2, axs, 'RF',  2)
+    plot_data(1, 0, axs, 'LGC', 3)
+    plot_data(1, 1, axs, 'LP',  4)
+    plot_data(1, 2, axs, 'LF',  5)
+    fig.suptitle('Right Knee X in All Phases in All Videos')
+
+    plt.show()
+
+raw_test()
 
 def fusion():
    np.set_printoptions(threshold=np.inf, suppress=True, precision=3, linewidth=125)
@@ -279,4 +358,6 @@ def smoothing():
 
     out.release()
 
-fusion()
+# save_video_data("data/user_input/SHU-hsr-normal-6.6mph.mov")
+# save_video_data("data/user_input/boetest.mov")
+# save_video_data("data/user_input/short-boetest.mov")
