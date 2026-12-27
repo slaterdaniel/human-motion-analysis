@@ -83,6 +83,9 @@ def get_data(show=False, user_video=None):
                       "outputs/videos/overlays/full_overlay.mp4")
 
         for curr_frame, result in enumerate(results):
+            if not len(result.keypoints.xy):
+                print(f"Frame: {curr_frame + 1}/{frame_count} Saved - No Person Detected")
+                continue
             current_pose = result.keypoints.xy[0].clone()
 
             # right shoulder angle
