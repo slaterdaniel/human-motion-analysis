@@ -1,0 +1,41 @@
+path: /Users/danielslater/Documents/human-motion-analysis/utils/yolo_training/treadmill_pose_dataset # dataset root dir
+train: images/train
+val: images/train
+#test: images/test
+
+
+
+# Keypoints
+kpt_shape: [23, 3] # number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)
+flip_idx: [0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15, 18, 17, 20, 19, 22, 21]
+
+# Classes
+names:
+  0: person
+
+# Keypoint names per class
+kpt_names:
+  0:
+    - nose
+    - left_eye
+    - right_eye
+    - left_ear
+    - right_ear
+    - left_shoulder
+    - right_shoulder
+    - left_elbow
+    - right_elbow
+    - left_wrist
+    - right_wrist
+    - left_hip
+    - right_hip
+    - left_knee
+    - right_knee
+    - left_ankle
+    - right_ankle
+    - left_heel
+    - right_heel
+    - left_bigtoe
+    - right_bigtoe
+    - left_smalltoe
+    - right_smalltoe
