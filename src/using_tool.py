@@ -216,7 +216,7 @@ def save_video(file, worst_frame, worst_length, best_frame, best_length, raw_dat
     out.release()
     print(f"{os.path.basename(file):<25} Successfully Saved")
 
-def analyze(user_video, engine, show):
+def analyze(user_video, engine, torso_length, show):
     graph_saving = False
 
     if engine == 'mediapipe':
