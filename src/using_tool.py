@@ -11,7 +11,7 @@ from matplotlib.ticker import FuncFormatter
 import plotly.graph_objects as go
 import os
 from src.pose import Engine
-from src.phase_classes.phase_classes import summary_data
+from src.phase_classes.phase_classes import summary_data, angle_averages_table
 from src.phase_classes.output_formatting import get_phase_output_format
 from src.pose.features import *
 
@@ -252,10 +252,16 @@ def analyze(user_video, engine, show):
     # Median Absolute Deviation (MAD) and medians of features in reference data
     with open('assets/phase_statistics/phase_statistics.pkl', 'rb') as f:
         phase_stats = pickle.load(f)
-
     model = load_model(phase_classifier, compile=False) # 1D CNN to predict phases
     user_predictions = np.argmax(model.predict(user_data), axis=1) # predict the phases from users data
     print(f'\nPhase Predictions:\n{user_predictions}\n')
+
+    rgc = user_predictions == 0
+    rp  = user_predictions == 1
+    rf  = user_predictions == 2
+    lgc = user_predictions == 3
+    lp  = user_predictions == 4
+    lf  = user_predictions == 5
 
     # Ground Contact Data
     rgc_starts = []
@@ -300,12 +306,12 @@ def analyze(user_video, engine, show):
     lgc_starts = np.array(lgc_starts) - 1
 
     # X values of right/left foot on initial ground contact
-    right_contacts = raw_data[R_ANKLE_X, rgc_starts]
-    left_contacts = raw_data[L_ANKLE_X, lgc_starts]
+    right_contacts = raw_data[R_ANKLE_X, rgc_starts] * torso_length
+    left_contacts = raw_data[L_ANKLE_X, lgc_starts] * torso_length
 
     # Number of frames with right/left foot grounded
-    right_on_ground = len(user_predictions[user_predictions == 0]) + len(user_predictions[user_predictions == 1])
-    left_on_ground = len(user_predictions[user_predictions == 3]) + len(user_predictions[user_predictions == 4])
+    right_on_ground = len(user_predictions[rgc]) + len(user_predictions[rp])
+    left_on_ground = len(user_predictions[lgc]) + len(user_predictions[lp])
 
     scored_data = np.zeros(raw_data.shape) # initialize empty array for storing scored user data
     
@@ -625,31 +631,63 @@ Seconds: {left_contact_lengths / 30}
     # [2] = Left
     # [3] = Optimal
     new_summary_data = summary_data.copy()
-    new_summary_data['Cadence'] = [None, round(steps_per_minute), None, ">170"]
-    new_summary_data['GCT'] = [right_gct / 30, gct / 30, left_gct / 30, None]
+
+    gc_angle_averages_table = angle_averages_table.copy()
+    propulsion_averages_table  = angle_averages_table.copy()
+    flight_averages_table  = angle_averages_table.copy()
+
+    new_summary_data['Cadence'] = (None, round(steps_per_minute), None, ">170")
+    new_summary_data['GCT'] = (right_gct / 30, gct / 30, left_gct / 30, None)
     if raw_data[R_FOOT_X, 0]:
         new_summary_data['Foot Inclination Angle at IC'] = \
-            [r_foot_inclination_ic, np.mean((r_foot_inclination_ic, l_foot_inclination_ic)), l_foot_inclination_ic, "<15"]
+            (r_foot_inclination_ic, np.mean((r_foot_inclination_ic, l_foot_inclination_ic)), l_foot_inclination_ic, "<15")
     new_summary_data['Tibial Inclination Angle at IC'] = \
-        [r_tibial_contact_angle, np.mean((r_tibial_contact_angle, l_tibial_contact_angle)), l_tibial_contact_angle, "<5"]
+        (r_tibial_contact_angle, np.mean((r_tibial_contact_angle, l_tibial_contact_angle)), l_tibial_contact_angle, "<5")
     new_summary_data['Distance Heelstrike to COM at IC'] = \
-        [avr_right_contacts, np.mean((avr_right_contacts, avr_left_contacts)), avr_left_contacts, "<30cm"]
+        (avr_right_contacts, np.mean((avr_right_contacts, avr_left_contacts)), avr_left_contacts, "<30cm")
     new_summary_data['Knee Flexion Angle at IC'] = \
-        [r_knee_flexion_ic, np.mean((r_knee_flexion_ic, l_knee_flexion_ic)), l_knee_flexion_ic, None]
+        (r_knee_flexion_ic, np.mean((r_knee_flexion_ic, l_knee_flexion_ic)), l_knee_flexion_ic, None)
 
     # Ankle Angle and midstance
     new_summary_data['Ankle Dorsiflex at Midstance'] = \
-        [r_midstance_dorsiflexion, np.mean((r_midstance_dorsiflexion, l_midstance_dorsiflexion)), l_midstance_dorsiflexion, None]
+        (r_midstance_dorsiflexion, np.mean((r_midstance_dorsiflexion, l_midstance_dorsiflexion)), l_midstance_dorsiflexion, None)
 
     new_summary_data['Forward lean angle'] = \
-        [None, forward_lean, None, ">10deg"]
+        (None, forward_lean, None, ">10deg")
 
     new_summary_data['Hip extension'] = \
-        [r_terminal_hip_extension, np.mean((r_terminal_hip_extension, l_terminal_hip_extension)), l_terminal_hip_extension, None]
+        (r_terminal_hip_extension, np.mean((r_terminal_hip_extension, l_terminal_hip_extension)), l_terminal_hip_extension, None)
 
-    frame = pd.DataFrame(new_summary_data)
-    frame = frame.T
-    frame.to_csv('outputs/metrics/summary.csv', header=False)
+    for i, feature in enumerate(list(angle_averages_table)[1::2]):
+        feature_index = " ".join(feature.split()[1:])
+        stance_side_string = "STANCE-SIDE " + feature_index
+        swing_side_string = "SWING-SIDE " + feature_index
+
+        stance_l = np.mean(raw_data[i*2+1, lgc])
+        stance_r = np.mean(raw_data[i*2, rgc])
+        swing_l  = np.mean(raw_data[i*2, lgc])
+        swing_r  = np.mean(raw_data[i*2+1, rgc])
+        gc_angle_averages_table[stance_side_string] = np.round((stance_l, np.mean((stance_l, stance_r)), stance_r, (stance_l - stance_r)), 1)
+        gc_angle_averages_table[swing_side_string]  = np.round((swing_l,  np.mean((swing_l,  swing_r)),  swing_r,  (swing_l - swing_r)), 1)
+
+        stance_l = np.mean(raw_data[i*2+1, lp])
+        stance_r = np.mean(raw_data[i*2, rp])
+        swing_l  = np.mean(raw_data[i*2, lp])
+        swing_r  = np.mean(raw_data[i*2+1, rp])
+        propulsion_averages_table[stance_side_string] = np.round((stance_l, np.mean((stance_l, stance_r)), stance_r, (stance_l - stance_r)), 1)
+        propulsion_averages_table[swing_side_string]  = np.round((swing_l,  np.mean((swing_l,  swing_r)),  swing_r,  (swing_l - swing_r)), 1)
+
+        stance_l = np.mean(raw_data[i*2+1, lf])
+        stance_r = np.mean(raw_data[i*2, rf])
+        swing_l  = np.mean(raw_data[i*2, lf])
+        swing_r  = np.mean(raw_data[i*2+1, rf])
+        flight_averages_table[stance_side_string] = np.round((stance_l, np.mean((stance_l, stance_r)), stance_r, (stance_l - stance_r)), 1)
+        flight_averages_table[swing_side_string]  = np.round((swing_l,  np.mean((swing_l,  swing_r)),  swing_r,  (swing_l - swing_r)), 1)
+
+    pd.DataFrame(gc_angle_averages_table).T.to_csv('outputs/metrics/Ground_Contact_Averages.csv', header=False)
+    pd.DataFrame(propulsion_averages_table).T.to_csv('outputs/metrics/Propulsion_Averages.csv', header=False)
+    pd.DataFrame(flight_averages_table).T.to_csv('outputs/metrics/Flight_Averages.csv', header=False)
+    pd.DataFrame(new_summary_data).T.to_csv('outputs/metrics/summary.csv', header=False)
 
     # Save Graphs of each features scores over time
     print("Saving Z-score Graphs\n")
