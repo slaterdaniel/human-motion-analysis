@@ -20,6 +20,7 @@ Sprint_Analysis
 *.txt
 *.html
 
-mmpose/
+mmpose/**
+!mmpose/.gitkeep
 
 !docs/*.mp4
