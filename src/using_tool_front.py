@@ -134,7 +134,7 @@ def save_video(file, worst_frame, worst_length, best_frame, best_length, raw_dat
         greatest_deviation = np.argmax(np.abs(frame_scores))
         
         # Draw Circle Around Largest Deviation
-        feature_offset = 32
+        feature_offset = 0 # 32
         greatest_deviation_coords = (feature_coords[curr_frame, feature_offset + COORDINATE_PAIRS[greatest_deviation][0]],
                                   feature_coords[curr_frame, feature_offset + COORDINATE_PAIRS[greatest_deviation][1]])
         cv2.circle(skeleton_frame, greatest_deviation_coords, 40, color, 5)
@@ -232,6 +232,10 @@ def analyze(user_video, engine, show):
     elif engine == 'mmpose':
         from src.pose import mmpose_video_processor as video_processor
         phase_classifier = 'assets/phase_classifier_models/mmpose_phase_classifier.keras'
+
+    elif engine == 'mmpose_front':
+        from src.pose import mmpose_front_video_processor as video_processor
+        phase_classifier = 'assets/phase_classifier_models/mmpose_front_phase_classifier.keras'
 
     np.set_printoptions(threshold=np.inf, suppress=True, precision=3, linewidth=95)
 
@@ -619,14 +623,14 @@ Seconds: {left_contact_lengths / 30}
         [avr_right_contacts, np.mean((avr_right_contacts, avr_left_contacts)), avr_left_contacts, "<30cm"]
 
     new_summary_data['Peak hip adduction angle'] = \
-        [r_hip_adduction, np.mean((r_hip_adduction, l_hip_adduction)), l_hip_adduction]
+        [r_hip_adduction, np.mean((r_hip_adduction, l_hip_adduction)), l_hip_adduction, None]
     new_summary_data['Peak hip Internal rotation angle'] = \
-        [r_hip_internal_rot, np.mean((r_hip_internal_rot, l_hip_internal_rot)), l_hip_internal_rot]
+        [r_hip_internal_rot, np.mean((r_hip_internal_rot, l_hip_internal_rot)), l_hip_internal_rot, None]
     new_summary_data['Contralateral Pelvic drop'] = \
-        [r_contralateral_pelvic_drop, np.mean((r_contralateral_pelvic_drop, l_contralateral_pelvic_drop)), l_contralateral_pelvic_drop]
+        [r_contralateral_pelvic_drop, np.mean((r_contralateral_pelvic_drop, l_contralateral_pelvic_drop)), l_contralateral_pelvic_drop, None]
 
     new_summary_data["Ankle supination"] = \
-        [r_foot_supination, np.mean((r_foot_supination, l_foot_supination)), l_foot_supination]
+        [r_foot_supination, np.mean((r_foot_supination, l_foot_supination)), l_foot_supination, None]
 
     frame = pd.DataFrame(new_summary_data)
     frame = frame.T

@@ -235,6 +235,10 @@ def analyze(user_video, engine, torso_length, show):
         from src.pose import mmpose_video_processor as video_processor
         phase_classifier = 'assets/phase_classifier_models/mmpose_phase_classifier.keras'
 
+    elif engine == 'mmpose_front':
+        from src.pose import mmpose_front_video_processor as video_processor
+        phase_classifier = 'assets/phase_classifier_models/mmpose_front_phase_classifier.keras'
+
     else:
         print(f"ENGINE {engine} NOT FOUND. ABORTING ANALYSIS.")
         return {'results': 'no bueno'}
@@ -810,6 +814,7 @@ Seconds: {left_contact_lengths / 30}
     width = int(overlay_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(overlay_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = int(overlay_cap.get(cv2.CAP_PROP_FPS))
+
     overlay_cap.set(cv2.CAP_PROP_POS_FRAMES, border)
     skeleton_cap.set(cv2.CAP_PROP_POS_FRAMES, border)
     vertical = height > width
@@ -863,6 +868,7 @@ Seconds: {left_contact_lengths / 30}
     for frame in range(len(user_predictions)):
         ret1, overlay_frame = overlay_cap.read()
         ret2, skeleton_frame = skeleton_cap.read()
+        if not (ret1 or ret2): break
 
         frame_score = int(np.sum(scored_data[:, frame] ** 2, axis=0))
 
