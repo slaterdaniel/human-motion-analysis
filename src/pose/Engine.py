@@ -29,12 +29,12 @@ def find_angle(a, b, c, unit='d'):
 
     return angle_degrees
 
-def find_videos(user_video=None):
+def find_videos(angle: str, user_video=None):
     videos = []
     if user_video:
         videos = [user_video]
     else:
-        video_folder = "data/training"
+        video_folder = f"data/training/{angle}_angle"
         for filename in os.listdir(video_folder):
             if filename == ".gitkeep": continue
             full_path = os.path.join(video_folder, filename)

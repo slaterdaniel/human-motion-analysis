@@ -1,4 +1,3 @@
-from tkinter.constants import RIGHT
 
 FEATURE_STRINGS = [
 
@@ -7,36 +6,32 @@ FEATURE_STRINGS = [
     'LEFT SHOULDER ANGLE',
     'RIGHT ELBOW ANGLE',
     'LEFT ELBOW ANGLE',
-    'RIGHT HIP ANGLE',
-    'LEFT HIP ANGLE',
-    'RIGHT KNEE ANGLE',
-    'LEFT KNEE ANGLE',
-    'RIGHT ANKLE ANGLE',
-    'LEFT ANKLE ANGLE',
     'RIGHT TIBIAL ANGLE',
     'LEFT TIBIAL ANGLE',
-    'RIGHT FOOT INCLINATION ANGLE',
-    'LEFT FOOT INCLINATION ANGLE',
-    'RIGHT FORWARD LEAN ANGLE',
-    'LEFT FORWARD LEAN ANGLE',
+    'RIGHT HIP ADDUCTION ANGLE',
+    'LEFT HIP ADDUCTION ANGLE',
+    'RIGHT HIP INTERNAL ROTATION ANGLE',
+    'LEFT HIP INTERNAL ROTATION ANGLE',
+    'RIGHT CONTRALATERAL PELVIS DROP ANGLE',
+    'LEFT CONTRALATERAL PELVIS DROP ANGLE',
+    'RIGHT FOOT SUPINATION ANGLE',
+    'LEFT FOOT SUPINATION ANGLE',
 
     # Next 16 Values = Body Angle Velocities
     'RIGHT SHOULDER ANGLE VELOCITY',
     'LEFT SHOULDER ANGLE VELOCITY',
     'RIGHT ELBOW ANGLE VELOCITY',
     'LEFT ELBOW ANGLE VELOCITY',
-    'RIGHT HIP ANGLE VELOCITY',
-    'LEFT HIP ANGLE VELOCITY',
-    'RIGHT KNEE ANGLE VELOCITY',
-    'LEFT KNEE ANGLE VELOCITY',
-    'RIGHT ANKLE ANGLE VELOCITY',
-    'LEFT ANKLE ANGLE VELOCITY',
     'RIGHT TIBIAL ANGLE VELOCITY',
     'LEFT TIBIAL ANGLE VELOCITY',
-    'RIGHT FOOT INCLINATION ANGLE VELOCITY',
-    'LEFT FOOT INCLINATION ANGLE VELOCITY',
-    'RIGHT FORWARD LEAN ANGLE VELO',
-    'LEFT FORWARD LEAN ANGLE VELO',
+    'RIGHT HIP ADDUCTION ANGLE VELOCITY',
+    'LEFT HIP ADDUCTION ANGLE VELOCITY',
+    'RIGHT HIP INTERNAL ROTATION ANGLE VELOCITY',
+    'LEFT HIP INTERNAL ROTATION ANGLE VELOCITY',
+    'RIGHT CONTRALATERAL PELVIS DROP ANGLE VELOCITY',
+    'LEFT CONTRALATERAL PELVIS DROP ANGLE VELOCITY',
+    'RIGHT FOOT SUPINATION ANGLE VELOCITY',
+    'LEFT FOOT SUPINATION ANGLE VELOCITY',
 
     # Final 30 = mediapipe landmark coordinates
     'NOSE X',
@@ -72,68 +67,69 @@ FEATURE_STRINGS = [
 ]
 
 COORDINATE_PAIRS = {
-    0:  (4, 5),   # Right Shoulder  (angle)
-    1:  (2, 3),   # Left Shoulder   (angle)
-    2:  (8, 9),   # Right Elbow     (angle)
-    3:  (6, 7),   # Left Elbow      (angle)
-    4:  (16, 17), # Right Hip       (angle)
-    5:  (14, 15), # Left Hip        (angle)
-    6:  (20, 21), # Right Knee      (angle)
-    7:  (18, 19), # Left Knee       (angle)
-    8:  (24, 25), # Right Ankle     (angle)
-    9:  (22, 23), # Left Ankle      (angle)
-    10: (24, 25), # Right Tibia     (angle)
-    11: (22, 23), # Left Tibia      (angle)
-    12: (28, 29), # Right Foot Incl (angle)
-    13: (26, 27), # Left Foot Incl  (angle)
-    14: (4, 5),   # Right F-Lean    (angle)
-    15: (2, 3),   # Left F-Lean     (angle)
-    16: (4, 5),   # Right Shoulder  (angle velo)
-    17: (2, 3),   # Left Shoulder   (angle velo)
-    18: (8, 9),   # Right Elbow     (angle velo)
-    19: (6, 7),   # Left Elbow      (angle velo)
-    20: (16, 17), # Right Hip       (angle velo)
-    21: (14, 15), # Left Hip        (angle velo)
-    22: (20, 21), # Right Knee      (angle velo)
-    23: (18, 19), # Left Knee       (angle velo)
-    24: (24, 25), # Right Ankle     (angle velo)
-    25: (22, 23), # Left Ankle      (angle velo)
-    26: (24, 25), # Right Tibia     (angle velo)
-    27: (22, 23), # Left Tibia      (angle velo)
-    28: (28, 29), # Right Foot Incl (angle velo)
-    29: (26, 27), # Left Foot Incl  (angle velo)
-    30: (4, 5),   # Right F-Lean    (angle velo)
-    31: (2, 3),   # Left F-Lean     (angle velo)
-    32: (0, 1),   # Nose
-    33: (0, 1),   # Nose
-    34: (2, 3),   # Left Shoulder
-    35: (2, 3),   # Left Shoulder
-    36: (4, 5),   # Right Shoulder
-    37: (4, 5),   # Right Shoulder
-    38: (6, 7),   # Left Elbow
-    39: (6, 7),   # Left Elbow
-    40: (8, 9),   # Right Elbow
-    41: (8, 9),   # Right Elbow
-    42: (10, 11), # Left Wrist
-    43: (10, 11), # Left Wrist
-    44: (12, 13), # Right Wrist
-    45: (12, 13), # Right Wrist
-    46: (14, 15), # Left Hip
-    47: (14, 15), # Left Hip
-    48: (16, 17), # Right Hip
-    49: (16, 17), # Right Hip
-    50: (18, 19), # Left Knee
-    51: (18, 19), # Left Knee
-    52: (20, 21), # Right Knee
-    53: (20, 21), # Right Knee
-    54: (22, 23), # Left Ankle
-    55: (22, 23), # Left Ankle
-    56: (24, 25), # Right Ankle
-    57: (24, 25), # Right Ankle
-    58: (26, 27), # Left Foot
-    59: (26, 27), # Left Foot
-    60: (28, 29), # Right Foot
-    61: (28, 29), # Right Foot
+    # First 14: Body angles
+    0:  (4, 5),    # Right Shoulder Angle
+    1:  (2, 3),    # Left Shoulder Angle
+    2:  (8, 9),    # Right Elbow Angle
+    3:  (6, 7),    # Left Elbow Angle
+    4:  (24, 25),  # Right Tibial Angle
+    5:  (22, 23),  # Left Tibial Angle
+    6:  (16, 17),  # Right Hip Adduction Angle
+    7:  (14, 15),  # Left Hip Adduction Angle
+    8:  (16, 17),  # Right Hip Internal Rotation Angle
+    9:  (14, 15),  # Left Hip Internal Rotation Angle
+    10: (16, 17),  # Right Contralateral Pelvis Drop Angle
+    11: (14, 15),  # Left Contralateral Pelvis Drop Angle
+    12: (28, 29),  # Right Foot Supination Angle
+    13: (26, 27),  # Left Foot Supination Angle
+
+    # Next 14: Body angle velocities
+    14: (4, 5),    # Right Shoulder Angle Velocity
+    15: (2, 3),    # Left Shoulder Angle Velocity
+    16: (8, 9),    # Right Elbow Angle Velocity
+    17: (6, 7),    # Left Elbow Angle Velocity
+    18: (24, 25),  # Right Tibial Angle Velocity
+    19: (22, 23),  # Left Tibial Angle Velocity
+    20: (16, 17),  # Right Hip Adduction Angle Velocity
+    21: (14, 15),  # Left Hip Adduction Angle Velocity
+    22: (16, 17),  # Right Hip Internal Rotation Angle Velocity
+    23: (14, 15),  # Left Hip Internal Rotation Angle Velocity
+    24: (16, 17),  # Right Contralateral Pelvis Drop Angle Velocity
+    25: (14, 15),  # Left Contralateral Pelvis Drop Angle Velocity
+    26: (28, 29),  # Right Foot Supination Angle Velocity
+    27: (26, 27),  # Left Foot Supination Angle Velocity
+
+    # Final 30: MediaPipe landmark coordinates
+    28: (0, 1),    # Nose X
+    29: (0, 1),    # Nose Y
+    30: (2, 3),    # Left Shoulder X
+    31: (2, 3),    # Left Shoulder Y
+    32: (4, 5),    # Right Shoulder X
+    33: (4, 5),    # Right Shoulder Y
+    34: (6, 7),    # Left Elbow X
+    35: (6, 7),    # Left Elbow Y
+    36: (8, 9),    # Right Elbow X
+    37: (8, 9),    # Right Elbow Y
+    38: (10, 11),  # Left Wrist X
+    39: (10, 11),  # Left Wrist Y
+    40: (12, 13),  # Right Wrist X
+    41: (12, 13),  # Right Wrist Y
+    42: (14, 15),  # Left Hip X
+    43: (14, 15),  # Left Hip Y
+    44: (16, 17),  # Right Hip X
+    45: (16, 17),  # Right Hip Y
+    46: (18, 19),  # Left Knee X
+    47: (18, 19),  # Left Knee Y
+    48: (20, 21),  # Right Knee X
+    49: (20, 21),  # Right Knee Y
+    50: (22, 23),  # Left Ankle X
+    51: (22, 23),  # Left Ankle Y
+    52: (24, 25),  # Right Ankle X
+    53: (24, 25),  # Right Ankle Y
+    54: (26, 27),  # Left Foot X
+    55: (26, 27),  # Left Foot Y
+    56: (28, 29),  # Right Foot X
+    57: (28, 29),  # Right Foot Y
 }
 
 running_phase_strings = [
