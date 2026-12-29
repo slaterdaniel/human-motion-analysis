@@ -2,17 +2,18 @@ import numpy as np
 import os
 
 def create_key(show=False):
+    def find_labels(folder: str):
+        labels = []
+        for filename in os.listdir(folder):
+            if filename == ".gitkeep": continue
+            label_path = f'assets/training_video_labels/{os.path.splitext(os.path.basename(filename))[0]}.npy'
+            if os.path.isfile(label_path):
+                label_array = np.load(label_path)
+                labels.append(label_array)
+            else:
+                print(f"{filename[:-3]}.npy could not be found -> skipping video")
 
-    labels = []
-    video_folder = "data/training"
-    for filename in os.listdir(video_folder):
-        if filename == ".gitkeep": continue
-        label_path = f'assets/training_video_labels/{os.path.splitext(os.path.basename(filename))[0]}.npy'
-        if os.path.isfile(label_path):
-            label_array = np.load(label_path)
-            labels.append(label_array)
-        else:
-            raise FileNotFoundError(f'{label_path} Could Not Be Found in assets/video_training_labels --> Create this file using utils/video_labeling.py')
+        return labels
 
     key = np.concatenate(labels, axis=0).flatten()
 
