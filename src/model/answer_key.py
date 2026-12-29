@@ -15,14 +15,18 @@ def create_key(show=False):
 
         return labels
 
-    key = np.concatenate(labels, axis=0).flatten()
+    side_view_labels = find_labels("data/training/side_angle")
+    front_view_labels = find_labels("data/training/front_angle")
+
+    side_view_key = np.concatenate(side_view_labels, axis=0).flatten()
+    front_view_key = np.concatenate(front_view_labels, axis=0).flatten()
 
     if show:
         np.set_printoptions(threshold=np.inf, suppress=True, precision=3, linewidth=95)
 
-        print(key)
-        print(len(key))
-    return key
+        print(side_view_key)
+        print(len(side_view_key))
+    return side_view_key, front_view_key
 
 
 
