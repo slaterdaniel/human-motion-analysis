@@ -18,6 +18,7 @@ Sprint_Analysis
 *.csv
 *.png
 *.txt
+*.html
 
 mmpose/
 
