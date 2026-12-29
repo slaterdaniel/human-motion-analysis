@@ -9,7 +9,7 @@ def main():
     Creates and trains 1D CNN Model and finds Median Absolute Deviation based on the training data
     """
     while True:
-        all_engines = ['mediapipe', 'yolo26', 'mmpose']
+        all_engines = ['mediapipe', 'yolo26', 'mmpose', 'yolo26_front', 'mmpose_front']
 
         to_create = input("Enter Engines to create:\n").lower()
         if to_create == 'all':
@@ -32,26 +32,34 @@ def main():
         if name == 'mediapipe':
             from pose import mediapipe_video_processor
             training, raw = mediapipe_video_processor.get_data(show)
-            training_data.append(training)
-            raw_data.append(raw)
 
         elif name == 'yolo26':
             from pose import yolo26_video_processor
             training, raw = yolo26_video_processor.get_data(show)
-            training_data.append(training)
-            raw_data.append(raw)
 
         elif name == 'mmpose':
             from pose import mmpose_video_processor
             training, raw = mmpose_video_processor.get_data(show)
-            training_data.append(training)
-            raw_data.append(raw)
 
-    answer_key = create_key()
+        elif name == 'yolo26_front':
+            from pose import yolo26_video_processor_front_angle
+            training, raw = yolo26_video_processor_front_angle.get_data(show)
+
+        elif name == 'mmpose_front':
+            from pose import mmpose_front_video_processor
+            training, raw = mmpose_front_video_processor.get_data(show)
+
+        else:
+            raise NameError(f'Engine {name} Not Recognized')
+
+        training_data.append(training)
+        raw_data.append(raw)
+
+    side_view_answer_key, front_view_answer_key = create_key()
 
     create_models(engines)
-    train_models(training_data, answer_key, engines)
-    train_models(training_data, answer_key, engines)
+    train_models(training_data, side_view_answer_key, front_view_answer_key, engines)
+    train_models(training_data, side_view_answer_key, front_view_answer_key, engines)
 
     new_phase_stats = get_phase_statistics(training_data, raw_data, engines)
     # new_phase_stats[engine][phase][subphase][mad/median]
