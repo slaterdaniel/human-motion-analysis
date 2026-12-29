@@ -7,9 +7,49 @@ class Action:
     phases: list
     phase_stats = {}
 
-empty = [None, None, None, None]
+empty = (None, None, None, None)
+
+angle_averages_table = {
+    # First 16 Values = Body Angles
+    "": ("LEFT", "AVERAGE", "RIGHT", "DIFFERENCE"),
+    'STANCE-SIDE SHOULDER ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE SHOULDER ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE ELBOW ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE ELBOW ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE HIP ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE HIP ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE KNEE ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE KNEE ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE ANKLE ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE ANKLE ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE TIBIAL ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE TIBIAL ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE FOOT INCLINATION ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE FOOT INCLINATION ANGLE': (0, 0, 0, 0),
+    'STANCE-SIDE FORWARD LEAN ANGLE': (0, 0, 0, 0),
+    'SWING-SIDE FORWARD LEAN ANGLE': (0, 0, 0, 0),
+
+    # Next 16 Values = Body Angle Velocities
+    'STANCE-SIDE SHOULDER ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE SHOULDER ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE ELBOW ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE ELBOW ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE HIP ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE HIP ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE KNEE ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE KNEE ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE ANKLE ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE ANKLE ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE TIBIAL ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE TIBIAL ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE FOOT INCLINATION ANGLE VELOCITY': (0, 0, 0, 0),
+    'SWING-SIDE FOOT INCLINATION ANGLE VELOCITY': (0, 0, 0, 0),
+    'STANCE-SIDE FORWARD LEAN ANGLE VELO': (0, 0, 0, 0),
+    'SWING-SIDE FORWARD LEAN ANGLE VELO': (0, 0, 0, 0),
+}
+
 summary_data = {
-    "": ['Right', 'All', 'Left', 'Optimal'],
+    "": ('Right', 'All', 'Left', 'Optimal'),
 
     "General Parameters": empty,
     "Cadence": empty,
