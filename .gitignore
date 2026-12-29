@@ -20,6 +20,6 @@ Sprint_Analysis
 *.txt
 *.html
 
-mmpose/
+mmpose/*
 
 !docs/*.mp4
