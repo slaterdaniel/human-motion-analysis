@@ -42,27 +42,9 @@ def create_models(engines):
     window_size = 9
 
     for name in engines:
-        if name == 'mediapipe' or name == 'mmpose':
-            num_features = 50
-            model = model_format(window_size, num_features)
+        num_features = 58 if 'front' in name else 62
 
-        elif name == 'yolo26':
-            num_features = 62
-            model = model_format(window_size, num_features)
-
+        model = model_format(window_size, num_features)
         model.summary()
         model.save(f'assets/phase_classifier_models/{name}_phase_classifier.keras')
-
-def create_front_angle_model():
-    window_size = 9
-
-    from src.pose.yolo26_video_processor_front_angle import get_data
-    import numpy as np
-
-    data, labels, _ = get_data(user_video='data/user_input/SHU-vf-normal-6.6mph.MOV')
-    answer_key = np.load('assets/front_angle_labels/SHU-vf-normal-6.6mph.npy')
-    model = model_format(window_size, 54)
-
-    model.fit(data, answer_key, epochs=40, batch_size=64, validation_split=0.2, shuffle=True)
-    model.save(f'assets/phase_classifier_models/yolo26_front_angle_phase_classifier.keras')
 
