@@ -1,5 +1,3 @@
-from tkinter.constants import RIGHT
-
 FEATURE_STRINGS = [
 
     # First 16 Values = Body Angles
